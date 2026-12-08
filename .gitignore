@@ -1,0 +1,19 @@
+/vendor
+/node_modules
+.env
+/storage/*.key
+/public/storage
+
+# Tambahan sebelum upload ke GitHub
+/Claude outputs
+/node_modules
+.env.*
+!.env.example
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+.phpunit.result.cache
+/.vscode
+/.idea
+npm-debug.log
+yarn-error.log
+auth.json
