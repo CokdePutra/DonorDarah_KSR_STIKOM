@@ -1,0 +1,12 @@
+---
+# Deploy otomatis lewat cPanel > Git Version Control > "Deploy HEAD Commit".
+# Kode terbaru dari repo disalin ke folder website; vendor, .env, storage,
+# public/index.php dan .htaccess di hosting TIDAK disentuh.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/gmok7383/public_html/donor-darah
+    - test -x /opt/cpanel/ea-php84/root/usr/bin/php && export PHP=/opt/cpanel/ea-php84/root/usr/bin/php || export PHP=/usr/local/bin/php
+    - /bin/cp -R app bootstrap config database lang resources routes $DEPLOYPATH/
+    - /bin/cp -R public/css public/vendor $DEPLOYPATH/public/
+    - cd $DEPLOYPATH && $PHP artisan migrate --force --no-interaction
+    - cd $DEPLOYPATH && $PHP artisan config:clear && $PHP artisan route:clear && $PHP artisan view:clear
