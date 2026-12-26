@@ -128,16 +128,33 @@ class CertificateController extends Controller
         return back()->with('success', 'Tata letak sertifikat disimpan.');
     }
 
-    /** Download contoh Excel berisi daftar pendonor (kolom NO_SERTIFIKAT tinggal diisi). */
+    /** Download format Excel nomor sertifikat berisi daftar pendonor (kolom No. Sertif tinggal diisi). */
     public function excelTemplate(Event $event, ExportService $export)
     {
+        $ormawa = config('donor.ormawa', 'KSR ITB STIKOM Bali');
+        $tanggalPelaksanaan = $event->date?->format('m/d/Y') ?? '';
+        $tanggalPengajuan = now()->format('m/d/Y'); // tanggal Excel di-export
+        $keterangan = 'Peserta Internal '.$event->name;
+
         $rows = $event->donors()->with(['user', 'guest', 'certificate'])->orderBy('id')->get()
-            ->map(fn (Registration $r) => [
-                $r->participant_nim ?? '', $r->code, $r->participant_name, $r->type_label, $r->certificate?->number ?? '',
+            ->values()
+            ->map(fn (Registration $r, int $i) => [
+                $i + 1,
+                $ormawa,
+                $event->name,
+                $r->participant_nim ?? '',
+                $r->code,
+                $r->participant_name,
+                $tanggalPelaksanaan,
+                $tanggalPengajuan,
+                $keterangan,
+                $r->certificate?->number ?? '',
             ]);
 
-        return $export->xlsx(['NIM', 'KODE_PESERTA', 'NAMA', 'TIPE', 'NO_SERTIFIKAT'], $rows,
-            'nomor-sertifikat-'.$event->slug.'.xlsx', 'Nomor Sertifikat');
+        return $export->xlsx([
+            'NO', 'Nama Ormawa', 'Nama Kegiatan', 'NIM', 'KODE_PESERTA', 'Nama Peserta',
+            'Tanggal Pelaksanaan (MM/DD/YYYY)', 'Tanggal Pengajuan (MM/DD/YYYY)', 'Keterangan', 'No. Sertif',
+        ], $rows, 'nomor-sertifikat-'.$event->slug.'.xlsx', 'Nomor Sertifikat');
     }
 
     /** 2. Upload Excel nomor sertifikat -> dicocokkan dengan NIM / kode peserta. */
@@ -150,7 +167,8 @@ class CertificateController extends Controller
             return back()->withErrors(['file' => 'File Excel kosong.']);
         }
 
-        $header = array_map(fn ($h) => strtoupper(str_replace([' ', '.', '-'], '_', trim((string) $h))), $rows[0]);
+        // "No. Sertif" -> NO_SERTIF, "Nama Peserta" -> NAMA_PESERTA, dst.
+        $header = array_map(fn ($h) => trim(preg_replace('/[^A-Z0-9]+/', '_', strtoupper(trim((string) $h))), '_'), $rows[0]);
         $find = function (array $names) use ($header) {
             foreach ($names as $n) {
                 $i = array_search($n, $header, true);
@@ -163,11 +181,11 @@ class CertificateController extends Controller
         };
         $cNim = $find(['NIM']);
         $cCode = $find(['KODE_PESERTA', 'KODE', 'NOMOR_PESERTA', 'NO_PESERTA']);
-        $cName = $find(['NAMA', 'NAMA_PESERTA']);
-        $cNumber = $find(['NO_SERTIFIKAT', 'NOMOR_SERTIFIKAT', 'NO__SERTIFIKAT', 'NOMOR']);
+        $cName = $find(['NAMA_PESERTA', 'NAMA']);
+        $cNumber = $find(['NO_SERTIF', 'NO_SERTIFIKAT', 'NOMOR_SERTIF', 'NOMOR_SERTIFIKAT', 'NOMOR']);
 
         if ($cNumber === null || ($cNim === null && $cCode === null && $cName === null)) {
-            return back()->withErrors(['file' => 'Kolom wajib: NO_SERTIFIKAT dan minimal salah satu dari NIM / KODE_PESERTA / NAMA.']);
+            return back()->withErrors(['file' => 'Kolom wajib: No. Sertif dan minimal salah satu dari NIM / KODE_PESERTA / Nama Peserta.']);
         }
 
         // Peta pencocokan

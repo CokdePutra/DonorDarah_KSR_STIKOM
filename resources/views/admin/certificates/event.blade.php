@@ -86,7 +86,7 @@
     <div class="space-y-6 xl:col-span-2">
         <div class="card p-5">
             <h2 class="font-bold">3. Nomor Sertifikat</h2>
-            <p class="text-sm text-gray-500">Upload Excel berisi kolom <code class="rounded bg-gray-100 px-1">NIM</code> atau <code class="rounded bg-gray-100 px-1">KODE_PESERTA</code> (atau <code class="rounded bg-gray-100 px-1">NAMA</code>) dan <code class="rounded bg-gray-100 px-1">NO_SERTIFIKAT</code>. Sistem mencocokkan dengan pendonor event ini.</p>
+            <p class="text-sm text-gray-500">Upload Excel berisi kolom <code class="rounded bg-gray-100 px-1">NIM</code> atau <code class="rounded bg-gray-100 px-1">KODE_PESERTA</code> (atau <code class="rounded bg-gray-100 px-1">Nama Peserta</code>) dan <code class="rounded bg-gray-100 px-1">No. Sertif</code>. Gunakan tombol di bawah untuk mengunduh format berisi daftar pendonor, isi kolom No. Sertif, lalu upload kembali.</p>
             <a href="{{ route('admin.certificates.excel-template', $event) }}" class="btn btn-light btn-sm mt-3">📥 Download Format Excel (berisi daftar pendonor)</a>
             <form method="POST" action="{{ route('admin.certificates.import', $event) }}" enctype="multipart/form-data" class="mt-3 flex gap-2">
                 @csrf

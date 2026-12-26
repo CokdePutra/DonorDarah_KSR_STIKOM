@@ -19,4 +19,7 @@ return [
 
     // Prefix kode peserta, contoh: DB-2026-00125
     'code_prefix' => 'DB',
+
+    // Nama ormawa pada format Excel nomor sertifikat
+    'ormawa' => 'KSR ITB STIKOM Bali',
 ];
